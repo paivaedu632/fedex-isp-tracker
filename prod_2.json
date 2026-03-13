@@ -1,0 +1,30 @@
+{
+  "id": "prod_TmLvqsVuERZwVR",
+  "object": "product",
+  "active": true,
+  "attributes": [],
+  "created": 1768232418,
+  "default_price": null,
+  "description": "1,000 carrier verifications per month",
+  "features": [],
+  "images": [],
+  "livemode": false,
+  "marketing_features": [],
+  "metadata": {},
+  "name": "CarrierGuard Compliance Shield",
+  "package_dimensions": null,
+  "shippable": null,
+  "skus": {
+    "object": "list",
+    "data": [],
+    "has_more": false,
+    "total_count": 0,
+    "url": "/v1/skus?product=prod_TmLvqsVuERZwVR&active=true"
+  },
+  "statement_descriptor": null,
+  "tax_code": null,
+  "type": "service",
+  "unit_label": null,
+  "updated": 1768232418,
+  "url": null
+}

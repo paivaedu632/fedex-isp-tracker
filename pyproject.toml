@@ -1,0 +1,23 @@
+[project]
+name = "trucking-risk-api"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.14.3",
+    "cachetools>=6.2.4",
+    "fastapi>=0.128.0",
+    "fpdf2>=2.8.5",
+    "googlemaps>=4.10.0",
+    "httpx>=0.28.1",
+    "openai>=2.14.0",
+    "playwright>=1.57.0",
+    "pydantic>=2.12.5",
+    "pyjwt>=2.10.1",
+    "python-dotenv>=1.2.1",
+    "resend>=2.19.0",
+    "stripe>=14.1.0",
+    "supabase>=2.27.1",
+    "uvicorn>=0.40.0",
+]
