@@ -11,12 +11,24 @@ const getHeaders = (token: string) => ({
 export async function fetchStationISPs(
   stationId: string,
   token: string
-): Promise<ISP[]> {
+): Promise<{ 
+  isps: ISP[], 
+  station_billing: any 
+}> {
   const res = await fetch(`${API_BASE}/api/stations/${stationId}/isps`, {
     headers: getHeaders(token),
     cache: "no-store",
   });
   if (!res.ok) throw new Error(`Failed to fetch ISPs: ${res.status}`);
+  return res.json();
+}
+
+export async function fetchForensicCheckout(
+  stationId: string,
+  tier: "pro" | "enterprise" = "pro"
+): Promise<{ checkout_url: string }> {
+  const res = await fetch(`${API_BASE}/api/stations/${stationId}/checkout-forensics?tier=${tier}`);
+  if (!res.ok) throw new Error("Failed to fetch checkout URL");
   return res.json();
 }
 
@@ -56,5 +68,37 @@ export async function fetchISPDashboard(
     headers: getHeaders(token),
     cache: "no-store",
   });
+  return res.json();
+}
+
+export async function addDriver(
+  ispId: string,
+  driver: { name: string; cdl_number?: string; medical_card_expiration: string },
+  token: string
+) {
+  const res = await fetch(`${API_BASE}/api/isps/${ispId}/drivers`, {
+    method: "POST",
+    headers: getHeaders(token),
+    body: JSON.stringify(driver),
+  });
+  if (!res.ok) throw new Error("Failed to add driver");
+  return res.json();
+}
+
+export async function deleteDriver(driverId: string, token: string) {
+  const res = await fetch(`${API_BASE}/api/drivers/${driverId}`, {
+    method: "DELETE",
+    headers: getHeaders(token),
+  });
+  if (!res.ok) throw new Error("Failed to delete driver");
+  return res.json();
+}
+
+export async function mandateISP(ispId: string, token: string) {
+  const res = await fetch(`${API_BASE}/api/isps/${ispId}/mandate`, {
+    method: "POST",
+    headers: getHeaders(token),
+  });
+  if (!res.ok) throw new Error("Failed to send compliance mandate");
   return res.json();
 }

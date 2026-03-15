@@ -16,8 +16,18 @@ class ISP(BaseModel):
     subscription_status: str # active, inactive, past_due
     power_units: int
     physical_address: str
-    driver_fitness_score: Optional[int] = None # The Kill Shot metric
+    
+    # --- MERGED FORENSIC SCHEMA (Carrier-Guard) ---
+    trust_score: int = 100
+    risk_level: str = "LOW" # CRITICAL, HIGH, MODERATE, LOW
+    risk_color: str = "#00FF00"
+    recommendation: str = "MONITOR"
+    forensic_summary: Optional[str] = None
+    forensic_flags: List[str] = []
+    
     has_virtual_office_risk: bool = False
+    forensic_audit_locked: bool = True
+    owner_email: Optional[str] = None
 
 class Driver(BaseModel):
     id: str
@@ -26,4 +36,9 @@ class Driver(BaseModel):
     cdl_number: Optional[str] = None
     medical_card_expiration: str # YYYY-MM-DD
     is_compliant: bool = True
+
+class DriverCreate(BaseModel):
+    name: str
+    cdl_number: Optional[str] = None
+    medical_card_expiration: str # YYYY-MM-DD
 

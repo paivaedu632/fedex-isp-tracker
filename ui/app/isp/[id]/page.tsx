@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import { Driver } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import {
   Card,
   CardContent,
@@ -25,36 +27,80 @@ import { Separator } from "@/components/ui/separator";
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 // --- ICONS ---
-function LockIcon({ className }: { className?: string }) {
+function LockIcon({ className, "aria-label": ariaLabel }: { className?: string; "aria-label"?: string }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg 
+      xmlns="http://www.w3.org/2000/svg" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className}
+      aria-label={ariaLabel}
+      role={ariaLabel ? "img" : "presentation"}
+    >
       <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
       <path d="M7 11V7a5 5 0 0 1 10 0v4" />
     </svg>
   );
 }
 
-function ShieldCheckIcon({ className }: { className?: string }) {
+function ShieldCheckIcon({ className, "aria-label": ariaLabel }: { className?: string; "aria-label"?: string }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg 
+      xmlns="http://www.w3.org/2000/svg" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className}
+      aria-label={ariaLabel}
+      role={ariaLabel ? "img" : "presentation"}
+    >
       <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
       <path d="m9 12 2 2 4-4" />
     </svg>
   );
 }
 
-function UserIcon({ className }: { className?: string }) {
+function UserIcon({ className, "aria-label": ariaLabel }: { className?: string; "aria-label"?: string }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg 
+      xmlns="http://www.w3.org/2000/svg" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className}
+      aria-label={ariaLabel}
+      role={ariaLabel ? "img" : "presentation"}
+    >
       <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
       <circle cx="12" cy="7" r="4" />
     </svg>
   );
 }
 
-function CalendarIcon({ className }: { className?: string }) {
+function CalendarIcon({ className, "aria-label": ariaLabel }: { className?: string; "aria-label"?: string }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg 
+      xmlns="http://www.w3.org/2000/svg" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className}
+      aria-label={ariaLabel}
+      role={ariaLabel ? "img" : "presentation"}
+    >
       <path d="M8 2v4" /><path d="M16 2v4" />
       <rect width="18" height="18" x="3" y="4" rx="2" />
       <path d="M3 10h18" />
@@ -62,18 +108,40 @@ function CalendarIcon({ className }: { className?: string }) {
   );
 }
 
-function AlertTriangleIcon({ className }: { className?: string }) {
+function AlertTriangleIcon({ className, "aria-label": ariaLabel }: { className?: string; "aria-label"?: string }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg 
+      xmlns="http://www.w3.org/2000/svg" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className}
+      aria-label={ariaLabel}
+      role={ariaLabel ? "img" : "presentation"}
+    >
       <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
       <path d="M12 9v4" /><path d="M12 17h.01" />
     </svg>
   );
 }
 
-function CheckCircleIcon({ className }: { className?: string }) {
+function CheckCircleIcon({ className, "aria-label": ariaLabel }: { className?: string; "aria-label"?: string }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg 
+      xmlns="http://www.w3.org/2000/svg" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className}
+      aria-label={ariaLabel}
+      role={ariaLabel ? "img" : "presentation"}
+    >
       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
       <path d="m9 11 3 3L22 4" />
     </svg>
@@ -231,15 +299,15 @@ function PaywallScreen({ data, checkoutUrl }: { data: ISPData; checkoutUrl: stri
             <Separator className="bg-border/30" />
 
             {checkoutUrl ? (
-              <Button
-                asChild
-                className="w-full bg-gradient-to-r from-orange-500 to-purple-600 hover:from-orange-600 hover:to-purple-700 text-white shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 transition-all h-12 text-base"
+              <a 
+                href={checkoutUrl}
+                className={cn(
+                  "w-full bg-gradient-to-r from-orange-500 to-purple-600 hover:from-orange-600 hover:to-purple-700 text-white shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 transition-all h-12 text-base flex items-center justify-center rounded-lg font-medium"
+                )}
               >
-                <a href={checkoutUrl}>
-                  <CreditCardIcon className="w-5 h-5 mr-2" />
-                  Activate Compliance Tracking
-                </a>
-              </Button>
+                <CreditCardIcon className="w-5 h-5 mr-2" />
+                Activate Compliance Tracking
+              </a>
             ) : (
               <Button
                 disabled
@@ -257,10 +325,31 @@ function PaywallScreen({ data, checkoutUrl }: { data: ISPData; checkoutUrl: stri
       </div>
     </div>
   );
-}
+}// --- ACTIVE DASHBOARD ---
+function ActiveDashboard({ 
+  isp, 
+  drivers: initialDrivers, 
+  id,
+  onRefresh 
+}: { 
+  isp: ISPData; 
+  drivers: Driver[]; 
+  id: string;
+  onRefresh: () => Promise<void>;
+}) {
+  const [drivers, setDrivers] = useState(initialDrivers);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [newDriver, setNewDriver] = useState({
+    name: "",
+    cdl_number: "",
+    medical_card_expiration: ""
+  });
 
-// --- ACTIVE DASHBOARD ---
-function ActiveDashboard({ isp, drivers }: { isp: ISPData; drivers: Driver[] }) {
+  useEffect(() => {
+    setDrivers(initialDrivers);
+  }, [initialDrivers]);
+
   const totalDrivers = drivers.length;
   const expiredCount = drivers.filter(
     (d) => getDaysUntilExpiration(d.medical_card_expiration) < 0
@@ -273,38 +362,73 @@ function ActiveDashboard({ isp, drivers }: { isp: ISPData; drivers: Driver[] }) 
   ).length;
   const compliantCount = drivers.filter((d) => d.is_compliant).length;
 
+  const handleAddDriver = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      // In dev mode, we use the ISP ID as the auth token
+      const res = await fetch(`${API_BASE}/api/isps/${id}/drivers`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${id}`,
+        },
+        body: JSON.stringify(newDriver),
+      });
+      if (!res.ok) throw new Error("Failed to add driver");
+      
+      await onRefresh();
+      setIsModalOpen(false);
+      setNewDriver({ name: "", cdl_number: "", medical_card_expiration: "" });
+    } catch (e: any) {
+      alert(e.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteDriver = async (driverId: string) => {
+    if (!confirm("Are you sure? This will remove the driver from compliance tracking.")) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/drivers/${driverId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${id}` },
+      });
+      if (!res.ok) throw new Error("Failed to delete");
+      await onRefresh();
+    } catch (e: any) {
+      alert(e.message);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="border-b border-border/50 bg-card/30 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-8 py-5 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-purple-600 flex items-center justify-center">
+            <Link href="/" className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-purple-600 flex items-center justify-center hover:opacity-90 transition-opacity">
               <ShieldCheckIcon className="w-5 h-5 text-white" />
-            </div>
+            </Link>
             <div>
               <h1 className="text-lg font-semibold tracking-tight">{isp.legal_name}</h1>
               <p className="text-xs text-muted-foreground font-mono">DOT# {isp.dot_number}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Badge className="bg-emerald-500/15 text-emerald-400 border-emerald-500/30">
-              <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full mr-2 animate-pulse" />
-              Active
+            <Button 
+              size="sm" 
+              variant="outline"
+              className="border-dashed border-border/50 text-xs h-8"
+              onClick={() => setIsModalOpen(true)}
+            >
+              <UserIcon className="w-3.5 h-3.5 mr-2" />
+              Add Driver
+            </Button>
+            <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/40 px-3 py-1 text-xs font-bold shadow-lg shadow-emerald-500/10">
+              <span className="w-2 h-2 bg-emerald-400 rounded-full mr-2 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+              ACTIVE COMPLIANCE
             </Badge>
-            {isp.driver_fitness_score !== null && (
-              <Badge
-                className={`font-mono ${
-                  isp.driver_fitness_score >= 75
-                    ? "bg-red-500/15 text-red-400 border-red-500/30"
-                    : isp.driver_fitness_score >= 50
-                    ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-                    : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-                }`}
-              >
-                BASIC: {isp.driver_fitness_score}%
-              </Badge>
-            )}
           </div>
         </div>
       </header>
@@ -317,7 +441,7 @@ function ActiveDashboard({ isp, drivers }: { isp: ISPData; drivers: Driver[] }) 
               <CardDescription className="text-xs font-medium uppercase tracking-wider">
                 Total Drivers
               </CardDescription>
-              <UserIcon className="w-4 h-4 text-muted-foreground" />
+              <UserIcon className="w-4 h-4 text-muted-foreground" aria-label="Total registered drivers" />
             </CardHeader>
             <CardContent>
               <p className="text-3xl font-bold">{totalDrivers}</p>
@@ -330,7 +454,7 @@ function ActiveDashboard({ isp, drivers }: { isp: ISPData; drivers: Driver[] }) 
               <CardDescription className="text-xs font-medium uppercase tracking-wider">
                 Compliant
               </CardDescription>
-              <CheckCircleIcon className="w-4 h-4 text-emerald-400" />
+              <CheckCircleIcon className="w-4 h-4 text-emerald-400" aria-label="Compliant drivers count" />
             </CardHeader>
             <CardContent>
               <p className="text-3xl font-bold text-emerald-400">{compliantCount}</p>
@@ -343,7 +467,7 @@ function ActiveDashboard({ isp, drivers }: { isp: ISPData; drivers: Driver[] }) 
               <CardDescription className="text-xs font-medium uppercase tracking-wider">
                 Expiring Soon
               </CardDescription>
-              <CalendarIcon className="w-4 h-4 text-amber-400" />
+              <CalendarIcon className="w-4 h-4 text-amber-400" aria-label="Drivers expiring soon" />
             </CardHeader>
             <CardContent>
               <p className="text-3xl font-bold text-amber-400">{expiringCount}</p>
@@ -356,7 +480,7 @@ function ActiveDashboard({ isp, drivers }: { isp: ISPData; drivers: Driver[] }) 
               <CardDescription className="text-xs font-medium uppercase tracking-wider">
                 Expired
               </CardDescription>
-              <AlertTriangleIcon className="w-4 h-4 text-red-400" />
+              <AlertTriangleIcon className="w-4 h-4 text-red-400" aria-label="Expired drivers found" />
             </CardHeader>
             <CardContent>
               <p className="text-3xl font-bold text-red-400">{expiredCount}</p>
@@ -369,23 +493,38 @@ function ActiveDashboard({ isp, drivers }: { isp: ISPData; drivers: Driver[] }) 
 
         {/* Drivers Table */}
         <Card className="bg-card/30 border-border/50">
-          <CardHeader>
-            <CardTitle className="text-base">Driver Compliance Matrix</CardTitle>
-            <CardDescription>
-              DOT Medical Card expiration tracking for all registered drivers.
-            </CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="text-base">Driver Compliance Matrix</CardTitle>
+              <CardDescription>
+                DOT Medical Card expiration tracking for all registered drivers.
+              </CardDescription>
+            </div>
+            <Button 
+              size="sm" 
+              className="bg-orange-500 text-white hover:bg-orange-600 transition-colors"
+              onClick={() => setIsModalOpen(true)}
+            >
+              <UserIcon className="w-4 h-4 mr-2" />
+              Add Driver
+            </Button>
           </CardHeader>
           <CardContent>
             {drivers.length === 0 ? (
-              <div className="text-center py-16 space-y-4">
-                <UserIcon className="w-10 h-10 text-muted-foreground mx-auto" />
-                <div>
-                  <p className="text-sm font-medium">No drivers registered yet</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Add your drivers to begin tracking their DOT Medical Card compliance.
+              <div className="text-center py-20 px-6 border-2 border-dashed border-border/20 rounded-xl bg-card/10 space-y-6">
+                <div className="w-16 h-16 bg-muted/20 rounded-full flex items-center justify-center mx-auto">
+                  <UserIcon className="w-8 h-8 text-muted-foreground/50" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-lg font-semibold tracking-tight">Your Compliance Matrix is Ready</p>
+                  <p className="text-sm text-muted-foreground max-w-sm mx-auto">
+                    Start by registering your first driver to track their DOT Medical Card expirations in real-time.
                   </p>
                 </div>
-                <Button className="bg-gradient-to-r from-orange-500 to-purple-600 hover:from-orange-600 hover:to-purple-700 text-white">
+                <Button 
+                  className="bg-gradient-to-r from-orange-500 to-purple-600 hover:from-orange-600 hover:to-purple-700 text-white shadow-lg shadow-orange-500/20 px-8 h-11"
+                  onClick={() => setIsModalOpen(true)}
+                >
                   <UserIcon className="w-4 h-4 mr-2" />
                   Add First Driver
                 </Button>
@@ -399,7 +538,7 @@ function ActiveDashboard({ isp, drivers }: { isp: ISPData; drivers: Driver[] }) 
                     <TableHead className="text-xs uppercase tracking-wider text-muted-foreground">Med Card Expiration</TableHead>
                     <TableHead className="text-xs uppercase tracking-wider text-muted-foreground text-center">Time Left</TableHead>
                     <TableHead className="text-xs uppercase tracking-wider text-muted-foreground text-center">Status</TableHead>
-                    <TableHead className="text-xs uppercase tracking-wider text-muted-foreground text-center">Document</TableHead>
+                    <TableHead className="text-xs uppercase tracking-wider text-muted-foreground text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -431,20 +570,15 @@ function ActiveDashboard({ isp, drivers }: { isp: ISPData; drivers: Driver[] }) 
                             <AlertTriangleIcon className="w-4 h-4 text-red-400 mx-auto" />
                           )}
                         </TableCell>
-                        <TableCell className="text-center">
-                          {driver.med_card_file_path ? (
-                            <Badge variant="outline" className="text-xs cursor-pointer hover:bg-accent/50">
-                              View PDF
-                            </Badge>
-                          ) : (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="text-xs h-7 border-dashed border-orange-500/30 text-orange-400 hover:bg-orange-500/10"
-                            >
-                              Upload
-                            </Button>
-                          )}
+                        <TableCell className="text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                            onClick={() => handleDeleteDriver(driver.id)}
+                          >
+                            <AlertTriangleIcon className="w-4 h-4" aria-label="Delete driver" />
+                          </Button>
                         </TableCell>
                       </TableRow>
                     );
@@ -455,6 +589,63 @@ function ActiveDashboard({ isp, drivers }: { isp: ISPData; drivers: Driver[] }) 
           </CardContent>
         </Card>
       </main>
+
+      {/* Add Driver Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-card border border-border/50 rounded-2xl shadow-2xl p-6 space-y-6 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold tracking-tight">Register Driver</h2>
+              <button onClick={() => setIsModalOpen(false)} className="text-muted-foreground hover:text-foreground">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+
+            <form onSubmit={handleAddDriver} className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Full Name</label>
+                <input 
+                  autoFocus
+                  required
+                  className="w-full bg-accent/30 border border-border/50 rounded-lg h-11 px-4 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500/50"
+                  placeholder="e.g. Marcus Wright"
+                  value={newDriver.name}
+                  onChange={e => setNewDriver({...newDriver, name: e.target.value})}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">CDL Number</label>
+                <input 
+                  className="w-full bg-accent/30 border border-border/50 rounded-lg h-11 px-4 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500/50"
+                  placeholder="Optional"
+                  value={newDriver.cdl_number}
+                  onChange={e => setNewDriver({...newDriver, cdl_number: e.target.value})}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Med Card Expiration</label>
+                <input 
+                  type="date"
+                  required
+                  className="w-full bg-accent/30 border border-border/50 rounded-lg h-11 px-4 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500/50"
+                  value={newDriver.medical_card_expiration}
+                  onChange={e => setNewDriver({...newDriver, medical_card_expiration: e.target.value})}
+                />
+              </div>
+              <div className="pt-4 flex gap-3">
+                <Button variant="outline" className="flex-1" onClick={() => setIsModalOpen(false)}>Cancel</Button>
+                <Button 
+                  type="submit" 
+                  className="flex-1 bg-gradient-to-r from-orange-500 to-purple-600 text-white"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Saving..." : "Register Driver"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -531,7 +722,7 @@ export default function ISPDashboardPage() {
   }
 
   if (state === "active" && ispData) {
-    return <ActiveDashboard isp={ispData} drivers={drivers} />;
+    return <ActiveDashboard isp={ispData} drivers={drivers} id={ispId} onRefresh={loadDashboard} />;
   }
 
   return null;

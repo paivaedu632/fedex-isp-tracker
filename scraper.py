@@ -72,7 +72,8 @@ class FMCSAScraper:
             "physical_address": None,
             "operating_status": None,
             "power_units": 0,
-            "driver_fitness_score": None
+            "driver_fitness_score": None,
+            "mcs150_date": None
         }
 
         for row in soup.find_all('tr'):
@@ -91,6 +92,9 @@ class FMCSAScraper:
             elif "power units" in label:
                 digits = "".join(filter(str.isdigit, value))
                 data["power_units"] = int(digits) if digits else 0
+            elif "mcs-150 form date" in label:
+                date_match = re.search(r'(\d{2}/\d{2}/\d{4})', value)
+                data["mcs150_date"] = date_match.group(1) if date_match else None
 
         phys_td = soup.find('td', id="physicaladdressvalue")
         if phys_td:

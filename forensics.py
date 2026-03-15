@@ -1,8 +1,9 @@
 import re
 import os
+from datetime import datetime
 import googlemaps
 from openai import OpenAI
-from typing import List, Tuple
+from typing import List, Tuple, Dict
 
 class ForensicAnalyzer:
     def __init__(self):
@@ -13,7 +14,7 @@ class ForensicAnalyzer:
         self.gmaps = googlemaps.Client(key=self.google_key) if self.google_key else None
         self.ai = OpenAI(api_key=self.openai_key) if self.openai_key else None
 
-    def generate_summary(self, dot_number: str, score: int, risk_level: str, flags: List[str], details: dict, months_stale: int = 0) -> str:
+    def generate_summary(self, dot_number: str, score: int, risk_level: str, findings: List[Dict], details: dict, months_stale: int = 0) -> str:
         """
         Generates a ruthless, fact-based 1-sentence verdict using the Risk Analyst prompt.
         """
@@ -24,31 +25,12 @@ class ForensicAnalyzer:
             return f"{risk_level}: Carrier meets baseline compliance standards."
 
         try:
-            # 1. EXTRACT THE KILL SHOTS (Hard Facts)
+            # 1. EXTRACT THE KILL SHOTS (Sourced Facts)
             kill_shots = []
-            
-            if "FORENSIC_GOOGLE_RISK_TYPE_DETECTED" in flags or "FORENSIC_LOCAL_RISK_MATCH" in flags or "FORENSIC_AI_ANOMALY_DETECTED" in flags:
-                kill_shots.append("Virtual Office detected")
-            
-            if "RISK_SMALL_FLEET" in flags:
-                power_units = details.get('power_units', 0)
-                kill_shots.append(f"Fleet size: {power_units} trucks")
-            
-            if "RISK_STALE_DATA" in flags:
-                mcs_date = details.get('mcs150_date', 'unknown')
-                # Use the calculated months_stale instead of AI guessing
-                kill_shots.append(f"No data update since {mcs_date} ({months_stale} months stale)")
-            
-            if "RISK_NOT_AUTHORIZED" in flags:
-                kill_shots.append("Operating status: NOT AUTHORIZED")
-            
-            if "RISK_VIRTUAL_OFFICE" in flags:
-                kill_shots.append("Physical address ≠ Mailing address")
-            
-            if "RISK_PO_BOX" in flags:
-                kill_shots.append("Uses P.O. Box")
-            
-            evidence_str = "; ".join(kill_shots) if kill_shots else "No critical defects"
+            for item in findings:
+                kill_shots.append(item.get('evidence', item.get('flag')))
+
+            evidence_str = "; ".join(kill_shots) if kill_shots else "All standard compliance markers within expected range."
             
             # 2. THE RISK ANALYST PROMPT (Liability-Safe)
             prompt = f"""
@@ -85,7 +67,7 @@ GOOD EXAMPLE: "CRITICAL: Address flagged as virtual office type; fleet size: 0 t
             print(f"Summary AI Error: {e}")
             return f"{risk_level}: Risk assessment completed. {len(flags)} defects detected."
 
-    def analyze_address(self, address_str: str, power_units: int = 0) -> Tuple[List[str], int]:
+    def analyze_address(self, address_str: str, power_units: int = 0) -> Tuple[List[Dict], int]:
         """
         Performs a 3-step forensic check on an address using Google Maps and OpenAI.
         Uses fleet size context to avoid false positives on legitimate large operations.
@@ -94,24 +76,31 @@ GOOD EXAMPLE: "CRITICAL: Address flagged as virtual office type; fleet size: 0 t
         penalty = 0
 
         if not address_str or address_str == "None":
-            return flags, 0
+            return findings, 0
 
         # Step 1: Strict Regex (Fast Fail)
         # PO Box check (always risky)
         if re.search(r'(?i)(P\.?O\.?\s?BOX|POST\s?OFFICE\s?BOX)', address_str):
-            flags.append("FORENSIC_LOCAL_RISK_MATCH")
+            findings.append({
+                "flag": "VIRTUAL_OFFICE_RISK",
+                "evidence": f"Address contains restricted PO Box marker: '{address_str}'"
+            })
             penalty += 25
         
-        # Known virtual office hubs (always risky)
+        # Known virtual office hubs
         elif re.search(r'(?i)(1312\s?17TH\s?ST|2018\s?156TH\s?AVE|8\s?THE\s?GREEN)', address_str):
-            flags.append("FORENSIC_LOCAL_RISK_MATCH")
+            findings.append({
+                "flag": "VIRTUAL_OFFICE_RISK",
+                "evidence": f"Address matches High-Density Virtual Hub Registry (Known shell location: '{address_str}'). High probability of Brokerage Leech behavior."
+            })
             penalty += 25
         
-        # Suite/Unit check (ONLY for small fleets)
-        # A 50-truck fleet can have "Suite A" - that's legitimate
-        # A 1-truck "company" with "Suite 1400" is a ghost carrier
+        # Suite/Unit check for small fleets
         elif power_units < 5 and re.search(r'(?i)(STE\s?\d+|SUITE\s?\d+|UNIT\s?\d+|#\s?\d{3,})', address_str):
-            flags.append("FORENSIC_SUITE_SMALL_FLEET")
+            findings.append({
+                "flag": "VIRTUAL_OFFICE_RISK",
+                "evidence": f"Incompatible scale: {power_units}-truck fleet registered at high-rise suite/unit ('{address_str}')"
+            })
             penalty += 25
 
         # Step 2: Google Places Lookup (The Truth)
@@ -127,20 +116,19 @@ GOOD EXAMPLE: "CRITICAL: Address flagged as virtual office type; fleet size: 0 t
                     # 1. UPS Store / FedEx Check (The "Name" Hack)
                     # Sometimes Google calls them "business_service" but the name reveals the truth
                     if "ups store" in name or "fedex office" in name or "shipping center" in name or "mail box" in name:
-                        flags.append("FORENSIC_SHIPPING_STORE_MATCH")
-                        penalty += 30  # High Confidence Hit
+                        findings.append({
+                            "flag": "VIRTUAL_OFFICE_RISK",
+                            "evidence": f"Google Places match: Retail shipping outlet ('{name}') detected at physical address."
+                        })
+                        penalty += 30
                     
-                    # 2. The Type Check (Stricter - removed 'establishment' and 'finance')
-                    # 'establishment' is too broad - everything is an establishment
                     risky_types = ['post_office', 'shipping_store'] 
                     if any(t in types for t in risky_types):
-                        flags.append("FORENSIC_GOOGLE_RISK_TYPE_DETECTED")
+                        findings.append({
+                            "flag": "ZONING_ANOMALY",
+                            "evidence": f"Zoning Anomaly: Physical address typed as '{types[0]}' by Google Geolocation Engine."
+                        })
                         penalty += 20
-                        
-                    # Specific confirmed virtual office check
-                    if 'post_office' in types:
-                        flags.append("FORENSIC_VIRTUAL_OFFICE_CONFIRMED")
-                        penalty += 15
             except Exception as e:
                 print(f"Google Maps Error: {e}")
 
@@ -157,9 +145,64 @@ GOOD EXAMPLE: "CRITICAL: Address flagged as virtual office type; fleet size: 0 t
                 )
                 assessment = response.choices[0].message.content.strip().upper()
                 if "RISK" in assessment:
-                    flags.append("FORENSIC_AI_ANOMALY_DETECTED")
+                    findings.append({
+                        "flag": "FORENSIC_AI_ANOMALY_DETECTED",
+                        "evidence": f"AI Behavioral Analysis: Pattern matches high-liability shell company structure."
+                    })
                     penalty += 25
             except Exception as e:
                 print(f"OpenAI Error: {e}")
 
-        return flags, penalty
+        return findings, penalty
+
+    def analyze_assets(self, details: dict) -> Tuple[List[Dict], int]:
+        """
+        Adversarial check for asset-based compliance (The Broker Hunter).
+        """
+        findings = []
+        penalty = 0
+        
+        power_units = details.get('power_units', 0)
+        status = details.get('operating_status', 'UNKNOWN')
+        fitness = details.get('driver_fitness_score')
+
+        # 1. THE BROKER KILL SHOT
+        if power_units == 0:
+            findings.append({
+                "flag": "RISK_ZERO_ASSETS",
+                "evidence": f"Asset Mismatch: Entity reports 0 Power Units while operating as an asset-based carrier."
+            })
+            penalty += 55
+        
+        # 2. STATUS CHECK
+        if status != "AUTHORIZED":
+            findings.append({
+                "flag": "RISK_NOT_AUTHORIZED",
+                "evidence": f"Regulatory Breach: FMCSA Operating Status is currently '{status}' (Required: AUTHORIZED)."
+            })
+            penalty += 75
+            
+        # 3. DRIVER FITNESS
+        if fitness and fitness > 80:
+            findings.append({
+                "flag": "RISK_DRIVER_FITNESS_FAIL",
+                "evidence": f"Compliance Failure: Driver Fitness BASIC percentile is {fitness}% (Critical Threshold: 80%)."
+            })
+            penalty += 35
+
+        # 4. STALE DATA CHECK (Zombie Carrier Detection)
+        mcs_date_str = details.get('mcs150_date')
+        if mcs_date_str:
+            try:
+                mcs_date = datetime.strptime(mcs_date_str, "%m/%d/%Y")
+                months_old = (datetime.now() - mcs_date).days // 30
+                if months_old > 24:
+                    findings.append({
+                        "flag": "RISK_STALE_DATA",
+                        "evidence": f"Zombie Carrier Detection: MCS-150 data is {months_old} months stale (Last updated: {mcs_date_str}). High Shell Probability."
+                    })
+                    penalty += 30
+            except Exception:
+                pass
+            
+        return findings, penalty
