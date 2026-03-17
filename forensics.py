@@ -21,7 +21,8 @@ class ForensicAnalyzer:
         if not self.ai:
             # Fallback if AI not available
             if risk_level == 'CRITICAL':
-                return f"{risk_level}: Carrier shows critical defects including {flags[0].replace('_', ' ').lower() if flags else 'investigation required'}."
+                primary_finding = findings[0].get("flag", "investigation required").replace('_', ' ').lower() if findings else "investigation required"
+                return f"{risk_level}: Carrier shows critical defects including {primary_finding}."
             return f"{risk_level}: Carrier meets baseline compliance standards."
 
         try:
@@ -76,12 +77,12 @@ GOOD EXAMPLE: "CRITICAL: Address flagged as virtual office type; fleet size: 0 t
         penalty = 0
 
         if not address_str or address_str == "None":
-            return findings, 0
+            return flags, 0
 
         # Step 1: Strict Regex (Fast Fail)
         # PO Box check (always risky)
         if re.search(r'(?i)(P\.?O\.?\s?BOX|POST\s?OFFICE\s?BOX)', address_str):
-            findings.append({
+            flags.append({
                 "flag": "VIRTUAL_OFFICE_RISK",
                 "evidence": f"Address contains restricted PO Box marker: '{address_str}'"
             })
@@ -89,7 +90,7 @@ GOOD EXAMPLE: "CRITICAL: Address flagged as virtual office type; fleet size: 0 t
         
         # Known virtual office hubs
         elif re.search(r'(?i)(1312\s?17TH\s?ST|2018\s?156TH\s?AVE|8\s?THE\s?GREEN)', address_str):
-            findings.append({
+            flags.append({
                 "flag": "VIRTUAL_OFFICE_RISK",
                 "evidence": f"Address matches High-Density Virtual Hub Registry (Known shell location: '{address_str}'). High probability of Brokerage Leech behavior."
             })
@@ -97,7 +98,7 @@ GOOD EXAMPLE: "CRITICAL: Address flagged as virtual office type; fleet size: 0 t
         
         # Suite/Unit check for small fleets
         elif power_units < 5 and re.search(r'(?i)(STE\s?\d+|SUITE\s?\d+|UNIT\s?\d+|#\s?\d{3,})', address_str):
-            findings.append({
+            flags.append({
                 "flag": "VIRTUAL_OFFICE_RISK",
                 "evidence": f"Incompatible scale: {power_units}-truck fleet registered at high-rise suite/unit ('{address_str}')"
             })
@@ -116,7 +117,7 @@ GOOD EXAMPLE: "CRITICAL: Address flagged as virtual office type; fleet size: 0 t
                     # 1. UPS Store / FedEx Check (The "Name" Hack)
                     # Sometimes Google calls them "business_service" but the name reveals the truth
                     if "ups store" in name or "fedex office" in name or "shipping center" in name or "mail box" in name:
-                        findings.append({
+                        flags.append({
                             "flag": "VIRTUAL_OFFICE_RISK",
                             "evidence": f"Google Places match: Retail shipping outlet ('{name}') detected at physical address."
                         })
@@ -124,7 +125,7 @@ GOOD EXAMPLE: "CRITICAL: Address flagged as virtual office type; fleet size: 0 t
                     
                     risky_types = ['post_office', 'shipping_store'] 
                     if any(t in types for t in risky_types):
-                        findings.append({
+                        flags.append({
                             "flag": "ZONING_ANOMALY",
                             "evidence": f"Zoning Anomaly: Physical address typed as '{types[0]}' by Google Geolocation Engine."
                         })
@@ -145,7 +146,7 @@ GOOD EXAMPLE: "CRITICAL: Address flagged as virtual office type; fleet size: 0 t
                 )
                 assessment = response.choices[0].message.content.strip().upper()
                 if "RISK" in assessment:
-                    findings.append({
+                    flags.append({
                         "flag": "FORENSIC_AI_ANOMALY_DETECTED",
                         "evidence": f"AI Behavioral Analysis: Pattern matches high-liability shell company structure."
                     })
@@ -153,7 +154,7 @@ GOOD EXAMPLE: "CRITICAL: Address flagged as virtual office type; fleet size: 0 t
             except Exception as e:
                 print(f"OpenAI Error: {e}")
 
-        return findings, penalty
+        return flags, penalty
 
     def analyze_assets(self, details: dict) -> Tuple[List[Dict], int]:
         """

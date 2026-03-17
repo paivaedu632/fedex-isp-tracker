@@ -7,6 +7,8 @@ export interface ISP {
   power_units: number;
   driver_fitness_score: number;
   physical_address: string;
+  phone: string | null;
+  mcs150_date: string | null;
   trust_score: number | null;
   risk_level: string;
   risk_color?: string;

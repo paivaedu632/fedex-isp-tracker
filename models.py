@@ -18,6 +18,8 @@ class ISP(BaseModel):
     physical_address: str
     
     # --- MERGED FORENSIC SCHEMA (Carrier-Guard) ---
+    phone: Optional[str] = None
+    mcs150_date: Optional[str] = None
     trust_score: int = 100
     risk_level: str = "LOW" # CRITICAL, HIGH, MODERATE, LOW
     risk_color: str = "#00FF00"

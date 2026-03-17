@@ -412,6 +412,8 @@ async def _background_hunt(zip_code: str, station_id: str):
                     "legal_name":             data.get("legal_name", "Unknown"),
                     "power_units":            power,
                     "physical_address":       address or "",
+                    "phone":                  data.get("phone"),
+                    "mcs150_date":            data.get("mcs150_date"),
                     "trust_score":            trust_score,
                     "risk_level":             risk_level,
                     "risk_color":             risk_color,
@@ -750,6 +752,38 @@ async def scan_medical_card(
     finally:
         if os.path.exists(temp_path):
             os.remove(temp_path)
+
+
+
+@app.get("/api/billing-portal")
+async def create_billing_portal(ref_id: str, return_url: Optional[str] = "http://localhost:3000", user: dict = Depends(verify_auth)):
+    """Create a Stripe Billing Portal session for self-service subscription management."""
+    _validate_uuid(ref_id, "ref_id")
+    
+    # Check stations first
+    res = supabase.table("stations").select("stripe_customer_id").eq("id", ref_id).execute()
+    customer_id = res.data[0].get("stripe_customer_id") if res.data and res.data[0].get("stripe_customer_id") else None
+    
+    # If not found, check isps
+    if not customer_id:
+        res = supabase.table("isps").select("stripe_customer_id").eq("id", ref_id).execute()
+        customer_id = res.data[0].get("stripe_customer_id") if res.data and res.data[0].get("stripe_customer_id") else None
+    
+    if not customer_id:
+        raise HTTPException(
+            status_code=400, 
+            detail="No active subscription found. Please subscribe via the checkout links first."
+        )
+    
+    try:
+        portal_session = stripe.billing_portal.Session.create(
+            customer=customer_id,
+            return_url=return_url,
+        )
+        return {"url": portal_session.url}
+    except Exception as e:
+        print(f"Stripe Portal Error: {e}")
+        raise HTTPException(status_code=500, detail="Could not create billing portal session.")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
